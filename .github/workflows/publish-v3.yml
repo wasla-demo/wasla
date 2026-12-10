@@ -1,22 +1,18 @@
-name: publish-v3
+name: cleanup
 on:
   push:
     branches: [main]
 permissions:
   contents: write
 jobs:
-  publish:
+  cleanup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Copy 1-v3.html to v3.html
+      - name: Remove upload artifacts
         run: |
-          if [ -f 1-v3.html ]; then
-            cp 1-v3.html v3.html
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add v3.html
-            if git diff --cached --quiet; then echo "no change"; else git commit -m "Publish v3.html"; git push; fi
-          else
-            echo "nothing to publish"
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --ignore-unmatch 1-v3.html
+          git rm -q --ignore-unmatch .github/workflows/publish-v3.yml
+          if git diff --cached --quiet; then echo "nothing to do"; else git commit -m "Remove upload artifacts"; git push; fi
