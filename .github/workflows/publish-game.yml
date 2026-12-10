@@ -1,0 +1,19 @@
+name: publish-game
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace game page and clean up
+        run: |
+          git config user.name "wasla-demo"
+          git config user.email "ahmet.n.calal@gmail.com"
+          for f in *-game-94be0d84.html; do git mv -f "$f" game.html; done
+          git rm .github/workflows/publish-game.yml
+          git commit -m "Replace game.html and remove upload artifacts"
+          git push
