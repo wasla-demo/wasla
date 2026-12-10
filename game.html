@@ -218,7 +218,9 @@ function answer(btn,o,cur,next,sura){
   $('nextBtn').textContent=last?'النتيجة':'التالي';
   $('nextBtn').onclick=()=>{ if(last) finish(); else { step++; renderStep(); } };
   clearTimeout(run.t);
-  run.t=setTimeout(()=>{ if(!answered) return; if(last) finish(); else { step++; renderStep(); } },1800);
+  /* A wrong answer waits for him: the correction is the whole point.
+     A right answer flows on by itself, like the piano game. */
+  if(o.right) run.t=setTimeout(()=>{ if(last) finish(); else { step++; renderStep(); } },1100);
 }
 function finish(){
   clearTimeout(run.t);
