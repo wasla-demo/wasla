@@ -21,6 +21,15 @@ h1{font-size:17px;margin:0;font-weight:600;color:var(--gold)}
 .hbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-family:inherit}
 .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);margin:6px 2px 10px}
 .meta b{color:var(--ink);font-weight:600}
+#mainSurah{background:#101713;border:1px solid var(--line);border-radius:999px;color:var(--gold);font-weight:600;font-size:14.5px;font-family:inherit;padding:7px 12px;max-width:190px}
+#revLabel{display:none;font-size:15px;color:var(--gold);font-weight:600}
+body.inreview #surahWrap,body.inreview #revBtn{display:none}
+body.inreview #revLabel{display:inline}
+.revbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-family:inherit;color:var(--ink);font-size:14.5px;text-align:right}
+.revbar .revt{font-weight:600}
+.revbar .revb{font-size:12.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.revbar.has .revb{color:#101613;background:var(--gold);border-color:var(--gold);font-weight:700}
+.revbar.zero .revt{color:var(--dim);font-weight:500}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin:0 2px 14px}
 .dot{width:100%;height:6px;flex:1 1 8px;border-radius:3px;background:rgba(217,178,106,.16)}
 .dot.ok{background:var(--gold)}
@@ -43,13 +52,14 @@ h1{font-size:17px;margin:0;font-weight:600;color:var(--gold)}
 .primary[hidden]{display:none}
 .foot{display:flex;justify-content:center;margin-top:16px}
 .link{background:none;border:0;color:var(--dim);font-size:13.5px;text-decoration:underline;font-family:inherit;padding:8px}
-#summary,#settings{position:fixed;inset:0;background:#070b09;display:none;overflow:auto;z-index:40}
-#summary.show,#settings.show{display:block}
+#summary,#settings,#review{position:fixed;inset:0;background:#070b09;display:none;overflow:auto;z-index:40}
+#summary.show,#settings.show,#review.show{display:block}
 .sheet{max-width:540px;margin:0 auto;padding:18px 16px 40px}
 .sheet h2{font-size:17px;color:var(--gold);margin:0}
 .sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .score{font-size:15px;margin:6px 0 4px}
 .score b{color:var(--gold);font-size:22px}
+.revline{font-size:13px;color:var(--dim);line-height:1.8;margin:2px 0 0}
 .breaks{margin-top:14px}
 .brk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.8}
 .brk .n{color:var(--bad);font-weight:600}
@@ -61,6 +71,9 @@ select{background:#101713;color:var(--ink);border:1px solid var(--line);border-r
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{background:transparent;border:0;color:var(--dim);padding:8px 12px;font-size:13.5px;font-family:inherit}
 .seg button.on{background:var(--gold);color:#101613;font-weight:700}
+.revnote{font-size:14px;line-height:1.9;margin:2px 0 6px}
+.revnote b{color:var(--gold)}
+.revhint{font-size:12.5px;color:var(--dim);line-height:1.8;margin-top:6px}
 </style>
 </head>
 <body>
@@ -71,7 +84,17 @@ select{background:#101713;color:var(--ink);border:1px solid var(--line);border-r
   <button class="hbtn" id="gear">الإعدادات</button>
 </header>
 
-<div class="meta"><span><b id="surahName">البقرة</b></span><span><b id="pos">١ من ١٠</b></span></div>
+<div class="meta">
+  <span id="surahWrap"><select id="mainSurah" aria-label="السورة"></select></span>
+  <span id="revLabel">مراجعة</span>
+  <span><b id="pos">١ من ١٠</b></span>
+</div>
+
+<button class="revbar" id="revBtn">
+  <span class="revt">مراجعة الوصلات</span>
+  <span class="revb" id="revBadge">لا شيء مستحق</span>
+</button>
+
 <div class="dots" id="dots"></div>
 
 <div class="card">
@@ -88,8 +111,17 @@ select{background:#101713;color:var(--ink);border:1px solid var(--line);border-r
 <div id="summary"><div class="sheet">
   <div class="sh"><h2>النتيجة</h2><div class="spacer"></div><button class="hbtn" id="closeSum">إغلاق</button></div>
   <div class="score" id="scoreLine"></div>
+  <div class="revline" id="revLine" hidden></div>
   <div class="breaks" id="breaks"></div>
   <button class="primary" id="again">مرة أخرى</button>
+</div></div>
+
+<div id="review"><div class="sheet">
+  <div class="sh"><h2>مراجعة الوصلات</h2><div class="spacer"></div><button class="hbtn" id="closeRev">إغلاق</button></div>
+  <div class="revnote" id="revBody"></div>
+  <div class="row" id="revFilterRow"><div><div class="lab">السور</div><div class="sub">وصلات سورة واحدة، أو كل السور اللي فيها أخطاء</div></div><select id="revSurah"></select></div>
+  <button class="primary" id="revStart">ابدأ المراجعة</button>
+  <div class="revhint" id="revHint"></div>
 </div></div>
 
 <div id="settings"><div class="sheet">
@@ -117,13 +149,55 @@ function opening(text,k){const w=text.split(/\s+/).filter(Boolean).filter(x=>!/^
 
 /* ---------------- state ---------------- */
 const S=(function(){
-  const D={surah:2,len:10,choices:3};
+  const D={surah:2,len:10,choices:3,revSurah:0};
   let v={};try{v=JSON.parse(localStorage.getItem('wasla.game.v1')||'{}')||{};}catch(_){v={};}
   return Object.assign({},D,v);
 })();
 function saveS(){try{localStorage.setItem('wasla.game.v1',JSON.stringify(S));}catch(_){}}
 const sd=()=>QURAN.find(x=>x.n===+S.surah)||QURAN[1];
 let run=null,step=0,answered=false;
+
+/* ---------------- seams he missed, kept on the device ---------------- */
+/* one record per seam: s = surah, a = the ayah he was on, n = the right next ayah,
+   last = when it was last asked, due = when it comes back, miss = how many times missed,
+   stage = how far up the ladder it is (0 = tomorrow, 1 = in a week, 2 = in a month) */
+const SEAM_KEY='wasla.seams.v1';
+const DAY=86400000, LADDER=[1,7,30], REV_CAP=20;
+function loadSeams(){let v={};try{v=JSON.parse(localStorage.getItem(SEAM_KEY)||'{}')||{};}catch(_){v={};}return v;}
+let seams=loadSeams();
+function saveSeams(){try{localStorage.setItem(SEAM_KEY,JSON.stringify(seams));}catch(_){}}
+const skey=(s,a)=>s+':'+a;
+function recordMiss(s,a,n){
+  const k=skey(s,a), t=Date.now();
+  const c=seams[k]||{s:s,a:a,n:n,miss:0,stage:0,last:0,due:0};
+  c.s=s;c.a=a;c.n=n;c.miss=(c.miss||0)+1;c.stage=0;c.last=t;c.due=t+DAY;
+  seams[k]=c;saveSeams();paintReviewEntry();
+  return c;
+}
+function recordHit(s,a,n){
+  const k=skey(s,a), c=seams[k];
+  if(!c) return {none:true};
+  const t=Date.now();
+  c.last=t;c.stage=(c.stage||0)+1;
+  if(c.stage>=LADDER.length){delete seams[k];saveSeams();paintReviewEntry();return {retired:true};}
+  c.due=t+LADDER[c.stage]*DAY;seams[k]=c;saveSeams();paintReviewEntry();
+  return {stage:c.stage,due:c.due};
+}
+function reviewSet(){
+  const t=Date.now();
+  let list=Object.values(seams).filter(x=>x.due<=t);
+  if(+S.revSurah) list=list.filter(x=>x.s===+S.revSurah);
+  list.sort((a,b)=>((b.miss||0)-(a.miss||0))||(a.due-b.due)||(a.s-b.s)||(a.a-b.a));
+  return list;
+}
+function whenTxt(ms){
+  if(ms<=0) return 'دلوقتي';
+  const h=Math.round(ms/3600000);
+  if(h<1) return 'أقل من ساعة';
+  if(h<24) return ar(h)+' ساعة';
+  const d=Math.round(h/24);
+  return d===1?'يوم':(d===2?'يومين':ar(d)+' يوم');
+}
 
 /* ---------------- pick the distractors ---------------- */
 function buildChoices(sura,cur,right,count){
@@ -153,7 +227,7 @@ function buildChoices(sura,cur,right,count){
   return out;
 }
 
-/* ---------------- run ---------------- */
+/* ---------------- drill run ---------------- */
 function startRun(){
   const sura=sd();
   const total=sura.a.length;
@@ -161,13 +235,31 @@ function startRun(){
   const len=Math.max(1,Math.min(want,total-1));
   const maxStart=total-len;
   const s0=1+Math.floor(Math.random()*Math.max(1,maxStart));
-  run={sura,total,len,start:s0,marks:new Array(len).fill(0),breaks:[]};
+  run={mode:'drill',sura,total,len,start:s0,marks:new Array(len).fill(0),breaks:[]};
   step=0;
-  $('surahName').textContent=sura.name;
+  document.body.classList.remove('inreview');
+  paintMainSurah();
+  paintReviewEntry();
   paintDots();
   renderStep();
   $('pill').innerHTML='<b>'+ar(0)+'</b> صحيح';
 }
+
+/* ---------------- review run ---------------- */
+function startReview(){
+  const list=reviewSet();
+  if(!list.length){ paintReviewSheet(); $('review').classList.add('show'); return; }
+  const items=list.slice(0,REV_CAP).map(x=>({s:x.s,a:x.a,n:x.n,miss:x.miss||0}));
+  run={mode:'review',items,len:items.length,marks:new Array(items.length).fill(0),breaks:[],stats:{adv:0,ret:0}};
+  step=0;
+  document.body.classList.add('inreview');
+  $('review').classList.remove('show');
+  $('summary').classList.remove('show');
+  paintDots();
+  renderStep();
+  $('pill').innerHTML='<b>'+ar(0)+'</b> صحيح';
+}
+
 function paintDots(){
   const d=$('dots');d.innerHTML='';
   for(let i=0;i<run.len;i++){const e=document.createElement('div');e.className='dot'+(run.marks[i]===1?' ok':run.marks[i]===2?' bad':'');d.appendChild(e);}
@@ -175,8 +267,14 @@ function paintDots(){
 }
 function renderStep(){
   answered=false;
-  const cur=run.start+step, next=cur+1;
-  const sura=run.sura;
+  let sura,cur,next;
+  if(run.mode==='review'){
+    const it=run.items[step];
+    sura=QURAN[it.s-1];cur=it.a;next=it.n;
+    $('revLabel').textContent=sura.name+' · مراجعة';
+  } else {
+    sura=run.sura;cur=run.start+step;next=cur+1;
+  }
   $('curNum').textContent=ar(cur);
   $('curAyah').textContent=sura.a[cur-1];
   $('fb').textContent='';$('fb').className='fb';
@@ -196,6 +294,7 @@ function answer(btn,o,cur,next,sura){
   answered=true;
   const btns=[...$('choices').children];
   const rightText=opening(sura.a[next-1],3);
+  const inRev=(run.mode==='review');
   if(o.right){
     btn.classList.add('ok');
     run.marks[step]=1;
@@ -203,14 +302,20 @@ function answer(btn,o,cur,next,sura){
     $('fb').textContent='صحيح. الآية '+ar(next)+':';
     const s=document.createElement('span');s.className='op';s.textContent=rightText;$('fb').appendChild(s);
     $('pill').innerHTML='<b>'+ar(run.marks.filter(x=>x===1).length)+'</b> صحيح';
+    if(inRev){
+      const r=recordHit(sura.n,cur,next);
+      if(r.retired) run.stats.ret++;
+      else if(!r.none) run.stats.adv++;
+    }
   } else {
     btn.classList.add('bad');
     run.marks[step]=2;
-    run.breaks.push({at:cur,next,chose:o.i,rightText});
+    run.breaks.push({at:cur,next,chose:o.i,rightText,name:inRev?sura.name:''});
     btns.forEach(b=>{ if(b!==btn && b.textContent===rightText) b.classList.add('ok'); else if(b!==btn) b.classList.add('muted'); });
     $('fb').className='fb bad';
     $('fb').textContent='خطأ. بعد '+ar(cur)+' هي الآية '+ar(next)+':';
     const s=document.createElement('span');s.className='op';s.textContent=rightText;$('fb').appendChild(s);
+    recordMiss(sura.n,cur,next);
   }
   paintDots();
   const last=(step===run.len-1);
@@ -226,14 +331,23 @@ function finish(){
   clearTimeout(run.t);
   const done=run.marks.filter(x=>x>0).length;
   const right=run.marks.filter(x=>x===1).length;
-  $('scoreLine').innerHTML='أصبت <b>'+ar(right)+'</b> من '+ar(done||run.len)+' · '+run.sura.name;
+  const label=(run.mode==='review')?'مراجعة':run.sura.name;
+  $('scoreLine').innerHTML='أصبت <b>'+ar(right)+'</b> من '+ar(done||run.len)+' · '+label;
+  const rl=$('revLine');
+  if(run.mode==='review'){
+    const parts=[];
+    if(run.stats.adv) parts.push(ar(run.stats.adv)+' وصلة اتأجلت');
+    if(run.stats.ret) parts.push(ar(run.stats.ret)+' وصلة خرجت من المراجعة');
+    rl.textContent=parts.join(' · ');
+    rl.hidden=!parts.length;
+  } else { rl.textContent=''; rl.hidden=true; }
   const b=$('breaks');b.innerHTML='';
   if(!run.breaks.length){
     b.innerHTML='<div class="brk">لا كسر في هذه الجولة. السلسلة كاملة.</div>';
   } else {
     for(const k of run.breaks){
       const d=document.createElement('div');d.className='brk';
-      d.innerHTML='<span class="n">عند الآية '+ar(k.at)+'</span> · بعدها الآية '+ar(k.next)+'<span class="op"></span>';
+      d.innerHTML='<span class="n">عند الآية '+ar(k.at)+'</span>'+(k.name?' · '+k.name:'')+' · بعدها الآية '+ar(k.next)+'<span class="op"></span>';
       d.querySelector('.op').textContent=k.rightText;
       b.appendChild(d);
     }
@@ -241,13 +355,67 @@ function finish(){
   $('summary').classList.add('show');
 }
 
+/* ---------------- the review entry and its settings ---------------- */
+function paintReviewEntry(){
+  const t=Date.now();
+  const due=Object.values(seams).filter(x=>x.due<=t).length;
+  const b=$('revBadge');
+  if(due){ b.textContent=ar(due)+' مستحقة'; $('revBtn').classList.add('has'); $('revBtn').classList.remove('zero'); }
+  else { b.textContent='لا شيء مستحق'; $('revBtn').classList.remove('has'); $('revBtn').classList.add('zero'); }
+}
+function paintReviewSheet(){
+  const t=Date.now();
+  const all=Object.values(seams);
+  const surahNums=[...new Set(all.map(x=>x.s))].sort((a,b)=>a-b);
+  const totalDue=all.filter(x=>x.due<=t).length;
+  if(+S.revSurah && !surahNums.includes(+S.revSurah)){ S.revSurah=0; saveS(); }
+  const sel=$('revSurah');
+  let opts='<option value="0">كل السور · '+ar(totalDue)+' مستحقة</option>';
+  for(const n of surahNums){
+    const d=all.filter(x=>x.s===n&&x.due<=t).length;
+    opts+='<option value="'+n+'">'+QURAN[n-1].name+' · '+ar(d)+' مستحقة</option>';
+  }
+  sel.innerHTML=opts;
+  sel.value=String(+S.revSurah||0);
+  const scoped=(+S.revSurah)?all.filter(x=>x.s===+S.revSurah):all;
+  const due=scoped.filter(x=>x.due<=t);
+  const body=$('revBody'), hint=$('revHint'), start=$('revStart'), row=$('revFilterRow');
+  if(!all.length){
+    body.innerHTML='لسه مفيش وصلات محفوظة. أي وصلة تغلط فيها في اللعبة تتحفظ هنا، وترجع لك بعد يوم.';
+    hint.textContent='';
+    row.hidden=true; start.hidden=true;
+    return;
+  }
+  row.hidden=false;
+  const nextDue=scoped.length?Math.min(...scoped.map(x=>x.due))-t:0;
+  if(due.length){
+    body.innerHTML='عندك <b>'+ar(due.length)+'</b> وصلة مستحقة للمراجعة'+(due.length>REV_CAP?' (هنبدأ بأصعب '+ar(REV_CAP)+')':'')+'.';
+    hint.textContent='محفوظ عندك '+ar(all.length)+' وصلة في '+ar(surahNums.length)+' سورة.';
+    start.hidden=false;
+    start.textContent='ابدأ المراجعة · '+ar(Math.min(due.length,REV_CAP));
+  } else if(!scoped.length){
+    body.innerHTML='مفيش وصلات محفوظة في '+(+S.revSurah?QURAN[+S.revSurah-1].name:'الاختيار دا')+'.';
+    hint.textContent='اختر سورة تانية من القائمة.';
+    start.hidden=true;
+  } else {
+    body.innerHTML='مفيش وصلات مستحقة دلوقتي.';
+    hint.textContent='محفوظ عندك '+ar(scoped.length)+' وصلة، وأقرب واحدة ترجع بعد '+whenTxt(nextDue)+'.';
+    start.hidden=true;
+  }
+}
+
 /* ---------------- settings ---------------- */
+function paintMainSurah(){
+  const sel=$('mainSurah');
+  if(!sel.options.length) sel.innerHTML=QURAN.map(s=>'<option value="'+s.n+'">'+s.name+'</option>').join('');
+  sel.value=String(+S.surah);
+}
 function paintSettings(){
   const sel=$('setSurah');
   if(!sel.options.length){
     sel.innerHTML=QURAN.map(s=>'<option value="'+s.n+'">'+s.name+' · '+ar(s.a.length)+'</option>').join('');
   }
-  sel.value=String(S.surah);
+  sel.value=String(+S.surah);
   const len=$('setLen');
   len.innerHTML=[[5,'٥ آيات'],[10,'١٠ آيات'],[15,'١٥ آية'],[20,'٢٠ آية'],[30,'٣٠ آية'],[0,'كل السورة']]
     .map(([v,t])=>'<option value="'+v+'"'+(+S.len===v?' selected':'')+'>'+t+'</option>').join('');
@@ -257,14 +425,28 @@ $('gear').onclick=()=>{paintSettings();$('settings').classList.add('show');};
 $('closeSet').onclick=()=>$('settings').classList.remove('show');
 $('settings').onclick=e=>{if(e.target.id==='settings')$('settings').classList.remove('show');};
 $('closeSum').onclick=()=>$('summary').classList.remove('show');
+$('closeRev').onclick=()=>$('review').classList.remove('show');
+$('review').onclick=e=>{if(e.target.id==='review')$('review').classList.remove('show');};
 $('setSurah').onchange=e=>{S.surah=+e.target.value;saveS();startRun();};
+$('mainSurah').onchange=e=>{S.surah=+e.target.value;saveS();paintSettings();startRun();};
 $('setLen').onchange=e=>{S.len=+e.target.value;saveS();startRun();};
 $('segChoices').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.choices=+b.dataset.v;saveS();paintSettings();renderStep();};
-$('stopBtn').onclick=()=>{ if(run&&run.marks.some(x=>x>0)) finish(); else startRun(); };
-$('again').onclick=()=>{$('summary').classList.remove('show');startRun();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').classList.remove('show');$('summary').classList.remove('show');}});
+$('stopBtn').onclick=()=>{
+  if(run&&run.marks.some(x=>x>0)) finish();
+  else if(run&&run.mode==='review') startRun();
+  else startRun();
+};
+$('again').onclick=()=>{
+  $('summary').classList.remove('show');
+  if(run&&run.mode==='review') startReview(); else startRun();
+};
+$('revBtn').onclick=()=>{paintReviewSheet();$('review').classList.add('show');};
+$('revSurah').onchange=e=>{S.revSurah=+e.target.value;saveS();paintReviewSheet();};
+$('revStart').onclick=()=>startReview();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').classList.remove('show');$('summary').classList.remove('show');$('review').classList.remove('show');}});
 
 paintSettings();
+paintMainSurah();
 startRun();
 </script>
 </body>
