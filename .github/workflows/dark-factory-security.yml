@@ -1,0 +1,22 @@
+name: dark-factory-security
+
+# Tier 3 Static Site gate — calls the central locked engine in wasla-demo/platform-gates.
+# Zero duplicated policy.py, pins.py, or scanner configs in this repository.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  security-events: write
+
+jobs:
+  tier-3:
+    uses: wasla-demo/platform-gates/.github/workflows/tier-3.yml@dbd229402c337bca8dedf228c9074749bf9325e8
+    with:
+      gates_repo: wasla-demo/platform-gates
+      gates_ref: dbd229402c337bca8dedf228c9074749bf9325e8
+    secrets: inherit
