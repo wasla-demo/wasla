@@ -15,8 +15,7 @@ permissions:
 
 jobs:
   tier-3:
-    uses: wasla-demo/platform-gates/.github/workflows/tier-3.yml@dbd229402c337bca8dedf228c9074749bf9325e8
+    uses: wasla-demo/platform-gates/.github/workflows/tier-3.yml@090e543d141d368767fb324bb0043d32cb2b2e94
     with:
       gates_repo: wasla-demo/platform-gates
-      gates_ref: dbd229402c337bca8dedf228c9074749bf9325e8
-    secrets: inherit
+      gates_ref: 090e543d141d368767fb324bb0043d32cb2b2e94
