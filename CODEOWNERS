@@ -1,0 +1,5 @@
+# Protected Dark Factory control-plane paths (Tier 3 — Static Site).
+# Changes require review from a human Code Owner.
+/.github/workflows/   @wasla-demo @qbizns
+/.gates/              @wasla-demo @qbizns
+/CODEOWNERS           @wasla-demo @qbizns
